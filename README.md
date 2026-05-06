@@ -1,16 +1,68 @@
-# React + Vite
+# SafePulse — Personal Emergency ID 🆘
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**SafePulse** is a mobile-first emergency identity app. Each user gets a unique **barcode** and **QR code** that a stranger can scan during an emergency to instantly reach family or guardians.
 
-Currently, two official plugins are available:
+## 🔗 Live Demo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**[https://hamzabasharat26.github.io/savepulse/](https://hamzabasharat26.github.io/savepulse/)**
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Multi-step Signup** — Name, email, phone, blood group, medical notes, emergency contacts
+- **Unique Barcode & QR** — Every user gets a unique SafePulse ID with printable barcode
+- **Emergency Scanner Page** — Strangers scan the code and can call/email family directly
+- **Guardian Dashboard** — Live alert feed for calls, emails, and location shares
+- **Profile Photo** — Optional profile photo upload with auto-resize
+- **Privacy Masking** — Contact details are masked with reveal toggle
+- **Location Sharing** — Share GPS coordinates with the user's emergency contacts
+- **Offline-First** — All data persisted to localStorage
 
-## Expanding the ESLint configuration
+## 📱 Pages
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Tab | Description |
+|-----|-------------|
+| **Emergency** | What strangers see — hero card, masked contacts, location sharing |
+| **Dashboard** | Guardian view — alert stats, QR code, live alert feed |
+| **My Card** | User profile with photo, ID card with barcode + QR, medical info |
+
+## 🛠 Tech Stack
+
+- **React 19** + **Vite 8**
+- **Vanilla CSS** — Mobile-first design system
+- **Canvas API** — Pure barcode rendering (zero dependencies)
+- **localStorage** — Client-side data persistence
+- **GitHub Pages** — Automated deployment via GitHub Actions
+
+## 🚀 Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+## 📦 Build & Deploy
+
+```bash
+npm run build
+```
+
+Deployment is automatic via GitHub Actions on push to `main` branch.
+
+## 📁 Project Structure
+
+```
+src/
+├── main.jsx          # Entry point
+├── index.css         # Global design system
+├── App.jsx           # Root + all page components
+├── App.css           # Page styles
+├── SignupPage.jsx    # Multi-step onboarding
+├── SignupPage.css    # Signup styles
+├── Icons.jsx         # SVG icon library
+├── BarcodeCanvas.jsx # Canvas barcode renderer
+└── db.js             # localStorage database
+```
+
+## 📄 License
+
+MIT
