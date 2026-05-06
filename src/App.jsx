@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { Icons } from './Icons';
 import BarcodeCanvas from './BarcodeCanvas';
 import SignupPage from './SignupPage';
-import { loadDB, saveDB, createUser, updateUser, addAlert as dbAddAlert, clearAlerts as dbClearAlerts } from './db';
+import AuthPage from './AuthPage';
+import { loadDB, saveDB, registerUser, updateUser, checkSession, logoutUser, deleteAccount, addAlert as dbAddAlert, clearAlerts as dbClearAlerts } from './db';
 import './App.css';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -395,7 +396,7 @@ function DashboardPage({ user, alerts, onClear }) {
 // ══════════════════════════════════════════════════════════════════════════════
 // PROFILE / BARCODE CARD PAGE
 // ══════════════════════════════════════════════════════════════════════════════
-function ProfilePage({ user, onLogout, onUpdateUser }) {
+function ProfilePage({ user, onLogout, onDeleteAccount, onUpdateUser }) {
   const [copied, setCopied] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -581,11 +582,37 @@ function ProfilePage({ user, onLogout, onUpdateUser }) {
         </div>
       ))}
 
-      {/* Logout */}
-      <button className="logout-btn" onClick={onLogout}>
-        {Icons.settings(15)}
-        <span>Reset Account</span>
-      </button>
+      {/* Account Actions */}
+      <div className="profile-account-actions">
+        <button className="logout-btn" onClick={onLogout}>
+          {Icons.chevronLeft(15)}
+          <span>Logout</span>
+        </button>
+        <button className="delete-btn" onClick={onDeleteAccount}>
+          {Icons.trash(15)}
+          <span>Delete Account</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CONFIRM MODAL
+// ══════════════════════════════════════════════════════════════════════════════
+function ConfirmModal({ title, message, danger, onConfirm, onCancel }) {
+  return (
+    <div className="modal-overlay" onClick={onCancel}>
+      <div className="modal-box sp-animate-up" onClick={e => e.stopPropagation()}>
+        <h3 className="modal-title">{title}</h3>
+        <p className="modal-message">{message}</p>
+        <div className="modal-actions">
+          <button className="modal-cancel" onClick={onCancel}>Cancel</button>
+          <button className={`modal-confirm ${danger ? 'danger' : ''}`} onClick={onConfirm}>
+            {title}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -594,43 +621,112 @@ function ProfilePage({ user, onLogout, onUpdateUser }) {
 // ROOT APP
 // ══════════════════════════════════════════════════════════════════════════════
 export default function App() {
+  const [authState, setAuthState] = useState('checking'); // checking | auth | signup | app
   const [db, setDb] = useState(() => loadDB());
   const [tab, setTab] = useState('emergency');
+  const [modal, setModal] = useState(null); // { title, message, danger, onConfirm }
 
-  const user = db.user;
-  const isOnboarded = db.isOnboarded && user;
+  // Check session on mount
+  useEffect(() => {
+    const session = checkSession();
+    if (session.loggedIn) {
+      setDb(session.db);
+      setAuthState('app');
+    } else {
+      setAuthState('auth');
+    }
+  }, []);
+
+  const refreshDb = () => setDb(loadDB());
 
   const handleSignup = (formData) => {
-    const newUser = createUser(formData);
-    setDb(loadDB());
+    const result = registerUser(formData);
+    if (result.success) {
+      refreshDb();
+      setAuthState('app');
+    } else {
+      alert(result.error);
+    }
+  };
+
+  const handleLogin = () => {
+    refreshDb();
+    setAuthState('app');
   };
 
   const handleAddAlert = (alert) => {
-    const result = dbAddAlert(alert);
-    setDb(loadDB());
+    dbAddAlert(alert);
+    refreshDb();
   };
 
   const handleClearAlerts = () => {
     dbClearAlerts();
-    setDb(loadDB());
+    refreshDb();
   };
 
   const handleUpdateUser = (updates) => {
     updateUser(updates);
-    setDb(loadDB());
+    refreshDb();
   };
 
   const handleLogout = () => {
-    if (window.confirm('Reset your SafePulse account? This will delete all data.')) {
-      localStorage.removeItem('safepulse_db');
-      setDb(loadDB());
-      setTab('emergency');
-    }
+    setModal({
+      title: 'Logout',
+      message: 'Are you sure you want to logout from SafePulse?',
+      danger: false,
+      onConfirm: () => {
+        logoutUser();
+        setDb(loadDB());
+        setTab('emergency');
+        setAuthState('auth');
+        setModal(null);
+      }
+    });
   };
 
-  // Not onboarded — show signup
-  if (!isOnboarded) {
-    return <SignupPage onComplete={handleSignup} />;
+  const handleDeleteAccount = () => {
+    setModal({
+      title: 'Delete Account',
+      message: 'This will permanently delete your SafePulse account and all data. This cannot be undone.',
+      danger: true,
+      onConfirm: () => {
+        deleteAccount();
+        setDb(loadDB());
+        setTab('emergency');
+        setAuthState('auth');
+        setModal(null);
+      }
+    });
+  };
+
+  // Loading
+  if (authState === 'checking') return null;
+
+  // Auth page (welcome / login / forgot)
+  if (authState === 'auth') {
+    return (
+      <AuthPage
+        onLogin={handleLogin}
+        onGoToSignup={() => setAuthState('signup')}
+      />
+    );
+  }
+
+  // Signup flow
+  if (authState === 'signup') {
+    return (
+      <SignupPage
+        onComplete={handleSignup}
+        onGoToLogin={() => setAuthState('auth')}
+      />
+    );
+  }
+
+  // Main app
+  const user = db.user;
+  if (!user) {
+    setAuthState('auth');
+    return null;
   }
 
   return (
@@ -645,11 +741,21 @@ export default function App() {
           <DashboardPage user={user} alerts={db.alerts} onClear={handleClearAlerts} />
         )}
         {tab === 'profile' && (
-          <ProfilePage user={user} onLogout={handleLogout} onUpdateUser={handleUpdateUser} />
+          <ProfilePage user={user} onLogout={handleLogout} onDeleteAccount={handleDeleteAccount} onUpdateUser={handleUpdateUser} />
         )}
       </main>
 
       <BottomNav tab={tab} setTab={setTab} alertCount={db.alerts.length} />
+
+      {modal && (
+        <ConfirmModal
+          title={modal.title}
+          message={modal.message}
+          danger={modal.danger}
+          onConfirm={modal.onConfirm}
+          onCancel={() => setModal(null)}
+        />
+      )}
     </div>
   );
 }

@@ -511,3 +511,59 @@
   content: '🔒';
   font-size: 11px;
 }
+
+/* ── Password field wrap ── */
+.field-input-wrap {
+  position: relative;
+}
+.field-input-wrap .field-input {
+  padding-right: 44px;
+}
+.field-eye-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--sp-text-muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  transition: color 0.2s;
+}
+.field-eye-btn:hover { color: var(--sp-primary); }
+
+/* ── Security question ── */
+.security-q-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-primary);
+  background: var(--sp-primary-06);
+  border: 1px solid var(--sp-primary-20);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 2px;
+}
+
+/* ── Login link ── */
+.signup-login-link {
+  text-align: center;
+  font-size: 13px;
+  color: var(--sp-text-muted);
+  font-weight: 500;
+  padding: 12px 0 8px;
+}
+.signup-login-link button {
+  background: none;
+  border: none;
+  color: var(--sp-primary);
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--sp-font);
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+

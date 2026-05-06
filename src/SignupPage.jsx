@@ -10,13 +10,17 @@ const STEPS = [
   { id: 'emergency', title: 'Emergency Contacts', subtitle: 'Who should we call?' },
 ];
 
-export default function SignupPage({ onComplete }) {
+export default function SignupPage({ onComplete, onGoToLogin }) {
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState({});
+  const [showPass, setShowPass] = useState(false);
   const [form, setForm] = useState({
     name: '',
     email: '',
     phone: '',
+    password: '',
+    confirmPassword: '',
+    securityAnswer: '',
     bloodGroup: '',
     medicalNote: '',
     emergencyContacts: [
@@ -64,6 +68,10 @@ export default function SignupPage({ onComplete }) {
       if (!form.email.trim()) e.email = 'Email is required';
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email';
       if (!form.phone.trim()) e.phone = 'Phone number is required';
+      if (!form.password) e.password = 'Password is required';
+      else if (form.password.length < 6) e.password = 'Minimum 6 characters';
+      if (form.password !== form.confirmPassword) e.confirmPassword = 'Passwords do not match';
+      if (!form.securityAnswer.trim()) e.securityAnswer = 'Security answer is required';
     }
     
     if (step === 1) {
@@ -187,6 +195,64 @@ export default function SignupPage({ onComplete }) {
                 autoComplete="tel"
               />
               {errors.phone && <span className="field-error">{errors.phone}</span>}
+            </div>
+
+            <div className="field-group">
+              <label className="field-label">
+                {Icons.shield(14)}
+                <span>Password</span>
+              </label>
+              <div className="field-input-wrap">
+                <input
+                  id="signup-password"
+                  type={showPass ? 'text' : 'password'}
+                  className={`field-input ${errors.password ? 'error' : ''}`}
+                  placeholder="Min 6 characters"
+                  value={form.password}
+                  onChange={e => set('password', e.target.value)}
+                  autoComplete="new-password"
+                />
+                <button type="button" className="field-eye-btn" onClick={() => setShowPass(!showPass)}>
+                  {showPass ? Icons.eyeOff(15) : Icons.eye(15)}
+                </button>
+              </div>
+              {errors.password && <span className="field-error">{errors.password}</span>}
+            </div>
+
+            <div className="field-group">
+              <label className="field-label">
+                {Icons.check(14)}
+                <span>Confirm Password</span>
+              </label>
+              <input
+                id="signup-confirm-password"
+                type="password"
+                className={`field-input ${errors.confirmPassword ? 'error' : ''}`}
+                placeholder="Re-enter your password"
+                value={form.confirmPassword}
+                onChange={e => set('confirmPassword', e.target.value)}
+                autoComplete="new-password"
+              />
+              {errors.confirmPassword && <span className="field-error">{errors.confirmPassword}</span>}
+            </div>
+
+            <div className="field-group">
+              <label className="field-label">
+                {Icons.shield(14)}
+                <span>Security Question</span>
+              </label>
+              <div className="security-q-label">What is your birth city?</div>
+              <input
+                id="signup-security"
+                type="text"
+                className={`field-input ${errors.securityAnswer ? 'error' : ''}`}
+                placeholder="Enter your birth city"
+                value={form.securityAnswer}
+                onChange={e => set('securityAnswer', e.target.value)}
+                autoComplete="off"
+              />
+              {errors.securityAnswer && <span className="field-error">{errors.securityAnswer}</span>}
+              <span className="field-hint">Used to reset your password if forgotten</span>
             </div>
           </div>
         )}
@@ -343,6 +409,13 @@ export default function SignupPage({ onComplete }) {
       <div className="signup-footer">
         <p>Your data is stored securely on your device</p>
       </div>
+
+      {onGoToLogin && (
+        <div className="signup-login-link">
+          Already have an account?{' '}
+          <button onClick={onGoToLogin}>Login</button>
+        </div>
+      )}
     </div>
   );
 }
